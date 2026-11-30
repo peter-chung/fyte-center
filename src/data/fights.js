@@ -38,6 +38,49 @@ function toFightStats(stat) {
   };
 }
 
+// The model's win probability for this fight, as { red, blue, kind,
+// predictedAt }; null when there's none, or when the matchup has changed
+// since the model saw it (its corners no longer match the fight's).
+function toPrediction(embedded, redId, blueId) {
+  // PostgREST embeds a one-to-one relation as an object; tolerate an array.
+  const row = Array.isArray(embedded) ? embedded[0] : embedded;
+
+  if (!row || row.red_fighter_id !== redId || row.blue_fighter_id !== blueId) {
+    return null;
+  }
+
+  return {
+    red: row.red_win_prob,
+    blue: 1 - row.red_win_prob,
+    // pre_fight: made before the fight; backtest: a completed fight scored by
+    // a model trained only on earlier fights
+    kind: row.kind,
+    predictedAt: row.predicted_at,
+  };
+}
+
+// How the model scored on its latest backtest, for the caption under the
+// probability bar. Optional: the page works without it.
+async function getModelMetrics() {
+  const { data, error } = await supabase
+    .from("model_metrics")
+    .select("accuracy, test_fights, test_start, baseline_red_accuracy")
+    .order("run_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  return {
+    accuracy: data.accuracy,
+    testFights: data.test_fights,
+    testStart: data.test_start,
+    baselineRedAccuracy: data.baseline_red_accuracy,
+  };
+}
+
 const cardSectionTitles = {
   main: "Main Card",
   prelims: "Prelims",
@@ -54,7 +97,8 @@ export async function getFight(fightId) {
       `fight_id, fight_order, weight_class, card_segment,
        method, method_category, finish_round, finish_time, details,
        events ( event_id, name, event_date, completed ),
-       fight_stats ( corner, fighter_id, result, ${fightStatColumns} )`
+       fight_stats ( corner, fighter_id, result, ${fightStatColumns} ),
+       fight_predictions ( red_fighter_id, blue_fighter_id, red_win_prob, kind, predicted_at )`
     )
     .eq("fight_id", fightId)
     .maybeSingle();
@@ -68,11 +112,17 @@ export async function getFight(fightId) {
   }
 
   const cornerOf = (corner) => data.fight_stats.find((stat) => stat.corner === corner);
-  const [red, blue] = await Promise.all(
-    [cornerOf(1), cornerOf(2)].map((stat) =>
-      stat?.fighter_id ? getFighter(stat.fighter_id) : null
-    )
+  const prediction = toPrediction(
+    data.fight_predictions,
+    cornerOf(1)?.fighter_id,
+    cornerOf(2)?.fighter_id
   );
+  const [red, blue, model] = await Promise.all([
+    ...[cornerOf(1), cornerOf(2)].map((stat) =>
+      stat?.fighter_id ? getFighter(stat.fighter_id) : null
+    ),
+    prediction ? getModelMetrics() : null,
+  ]);
 
   return {
     fightId: data.fight_id,
@@ -86,6 +136,8 @@ export async function getFight(fightId) {
     resultSummary: resultSummary(data),
     red: red && { ...red, result: cornerOf(1)?.result ?? null },
     blue: blue && { ...blue, result: cornerOf(2)?.result ?? null },
+    prediction,
+    model,
     // Both or neither: a fight's stats come from one ufcstats page.
     stats: {
       red: toFightStats(cornerOf(1)),
