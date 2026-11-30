@@ -7,6 +7,7 @@ import Chip from "./Chip";
 import Loader from "./Loader";
 import NotFound from "./NotFound";
 import ResultBadge from "./ResultBadge";
+import WinProbability from "./WinProbability";
 import { getFight } from "../data/fights";
 import { careerStatDisplay, statRows } from "../utils/fighterStats";
 import { formatEventDate } from "../utils/formatDate";
@@ -340,6 +341,8 @@ function FightPage() {
           {fight.completed && outcome ? (
             <p className="pb-4 text-sm text-neutral-600 dark:text-neutral-300">{outcome}</p>
           ) : null}
+
+          <WinProbability fight={fight} />
 
           {fight.completed ? <FightStats fight={fight} /> : <HeadToHead fight={fight} />}
         </div>
