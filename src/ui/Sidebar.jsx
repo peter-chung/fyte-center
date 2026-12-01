@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { CalendarDays, ChevronDown, LoaderCircle, Trophy } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
+import { CalendarDays, ChevronDown, LoaderCircle, Target, Trophy } from "lucide-react";
 
 import { formatEventDate } from "../utils/formatDate";
 
@@ -121,6 +121,22 @@ function Sidebar({
                 {isLoadingMore ? "Loading…" : "Load more"}
               </button>
             ) : null}
+          </div>
+
+          <div className="shrink-0 border-t border-neutral-200 px-3 py-3 dark:border-neutral-700">
+            <NavLink
+              to="/model"
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                  isActive
+                    ? "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
+                    : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
+                }`
+              }
+            >
+              <Target aria-hidden="true" className="h-4 w-4" />
+              Model record
+            </NavLink>
           </div>
         </div>
       </aside>

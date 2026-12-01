@@ -1,26 +1,21 @@
+import { Link } from "react-router-dom";
 import { Check, X } from "lucide-react";
+
+import { pickWasRight, predictionPercents } from "../data/predictions";
+import { monthYear } from "../utils/formatDate";
 
 const percentText = { red: "text-red-600 dark:text-red-400", blue: "text-blue-600 dark:text-blue-400" };
 
-function monthYear(isoDate) {
-  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 // After the fight: did the model's favorite win? Only for a win/loss, and
 // only when the model actually leaned one way.
-function Verdict({ fight, pick }) {
-  const winner = fight.red?.result === "W" ? "red" : fight.blue?.result === "W" ? "blue" : null;
+function Verdict({ fight }) {
+  const called = pickWasRight(fight.prediction, fight.red.result, fight.blue.result);
 
-  if (!winner || !pick) {
+  if (called == null) {
     return null;
   }
 
-  const favorite = fight[pick].name;
-  const called = winner === pick;
+  const favorite = fight[predictionPercents(fight.prediction).pick].name;
   const Icon = called ? Check : X;
 
   return (
@@ -47,7 +42,10 @@ function Caption({ fight }) {
   return (
     <p className="pt-2 text-xs text-neutral-500 dark:text-neutral-400">
       From a statistical model of past UFC fights.{record}
-      {backtest}
+      {backtest}{" "}
+      <Link className="underline hover:text-red-600 dark:hover:text-red-400" to="/model">
+        How it works
+      </Link>
     </p>
   );
 }
@@ -61,10 +59,7 @@ function WinProbability({ fight }) {
     return null;
   }
 
-  // Rounded so the two always add up to 100.
-  const redPercent = Math.round(prediction.red * 100);
-  const bluePercent = 100 - redPercent;
-  const pick = redPercent > 50 ? "red" : redPercent < 50 ? "blue" : null;
+  const percents = predictionPercents(prediction);
 
   return (
     <section aria-label="Win probability" className="pb-6">
@@ -72,18 +67,18 @@ function WinProbability({ fight }) {
         {fight.completed ? "Model's pick" : "Win probability"}
       </p>
       <div className="grid grid-cols-[3.5rem_1fr_3.5rem] items-center gap-2 sm:gap-3">
-        <span className={`text-right text-lg font-semibold ${percentText.red}`}>{redPercent}%</span>
+        <span className={`text-right text-lg font-semibold ${percentText.red}`}>{percents.red}%</span>
         <div
-          aria-label={`${red.name} ${redPercent}%, ${blue.name} ${bluePercent}%`}
+          aria-label={`${red.name} ${percents.red}%, ${blue.name} ${percents.blue}%`}
           className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
           role="img"
         >
-          <span className="h-full bg-red-600" style={{ width: `${redPercent}%` }} />
+          <span className="h-full bg-red-600" style={{ width: `${percents.red}%` }} />
           <span className="h-full flex-1 bg-blue-600" />
         </div>
-        <span className={`text-left text-lg font-semibold ${percentText.blue}`}>{bluePercent}%</span>
+        <span className={`text-left text-lg font-semibold ${percentText.blue}`}>{percents.blue}%</span>
       </div>
-      {fight.completed ? <Verdict fight={fight} pick={pick} /> : null}
+      {fight.completed ? <Verdict fight={fight} /> : null}
       <Caption fight={fight} />
     </section>
   );

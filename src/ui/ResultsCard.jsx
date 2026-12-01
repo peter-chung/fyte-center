@@ -1,7 +1,8 @@
-import { CalendarDays, Check, MapPin } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 
 import Chip from "./Chip";
 import FighterLink from "./FighterLink";
+import PickBar, { PickLegend } from "./PickBar";
 import VsLink from "./VsLink";
 import { formatEventDate } from "../utils/formatDate";
 
@@ -30,19 +31,15 @@ function groupFights(fights) {
 }
 
 function FighterButton({ fighter, colorClasses, isLoser }) {
-  const isWinner = fighter.result === "W";
-
   return (
     <FighterLink
-      className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-md font-medium text-neutral-100 ${colorClasses} ${
+      className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-md px-3 text-md font-medium text-neutral-100 ${colorClasses} ${
         isLoser ? "opacity-40" : ""
       }`}
       fighter={fighter}
     >
       <span className="truncate">{fighter.name}</span>
-      {isWinner ? (
-        <Check aria-label="winner" className="h-4 w-4 shrink-0" strokeWidth={3} />
-      ) : null}
+      {fighter.result === "W" ? <span className="sr-only"> (winner)</span> : null}
     </FighterLink>
   );
 }
@@ -50,6 +47,13 @@ function FighterButton({ fighter, colorClasses, isLoser }) {
 function FightResult({ fight }) {
   const { fighter1, fighter2, outcome } = fight;
   const hasWinner = outcome === "win";
+  const winner = !hasWinner
+    ? null
+    : fighter1.result === "W"
+      ? "red"
+      : fighter2.result === "W"
+        ? "blue"
+        : null;
   const summary = [fight.weightClass, outcomeLabels[outcome], fight.resultSummary]
     .filter(Boolean)
     .join(" · ");
@@ -62,13 +66,14 @@ function FightResult({ fight }) {
           colorClasses="bg-red-600 hover:bg-red-400"
           isLoser={hasWinner && fighter1.result !== "W"}
         />
-        <VsLink completed fight={fight} />
+        <VsLink completed fight={fight} winner={winner} />
         <FighterButton
           fighter={fighter2}
           colorClasses="bg-blue-600 hover:bg-blue-400"
           isLoser={hasWinner && fighter2.result !== "W"}
         />
       </div>
+      <PickBar completed fight={fight} />
       {summary ? (
         <p className="pt-1 text-sm text-neutral-500 dark:text-neutral-400">{summary}</p>
       ) : null}
@@ -96,6 +101,7 @@ function ResultsCard({ event }) {
             <Chip icon={CalendarDays}>{formatEventDate(eventDate)}</Chip>
             {location ? <Chip icon={MapPin}>{location}</Chip> : null}
           </div>
+          <PickLegend completed fights={fights} />
         </div>
 
         {groups.length === 0 ? (
