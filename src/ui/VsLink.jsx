@@ -1,32 +1,12 @@
 import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
 
-// A small solid triangle beside the "vs", pointing at the winner's corner.
-function WinnerArrow({ corner }) {
-  return (
-    <Play
-      aria-hidden="true"
-      className={`h-2.5 w-2.5 shrink-0 fill-current ${corner === "red" ? "rotate-180" : ""}`}
-      strokeWidth={0}
-    />
-  );
-}
-
-// The "vs" between two fighters on a card. Links to the fight page: the
-// head-to-head before the fight, its stats after. On results, `winner`
-// ("red" or "blue") adds a triangle pointing at the winning corner.
-function VsLink({ fight, completed = false, winner = null }) {
-  const width = winner ? "w-12" : "w-10";
-  const content = (
-    <span className="inline-flex items-center justify-center gap-1">
-      {winner === "red" ? <WinnerArrow corner="red" /> : null}
-      vs
-      {winner === "blue" ? <WinnerArrow corner="blue" /> : null}
-    </span>
-  );
-
+// The "vs" between two fighters on a card. When the fight has a page it's a
+// narrow grey button, shaped like the name buttons, linking there: the
+// head-to-head before the fight, its stats after. Without one it stays plain
+// text.
+function VsLink({ fight, completed = false }) {
   if (!fight.fightId) {
-    return <span className={`${width} shrink-0 text-center font-bold`}>{content}</span>;
+    return <span className="w-10 shrink-0 text-center font-bold">vs</span>;
   }
 
   const label = completed ? "Fight stats" : "Head to head";
@@ -34,11 +14,11 @@ function VsLink({ fight, completed = false, winner = null }) {
   return (
     <Link
       aria-label={`${label}: ${fight.fighter1.name} vs ${fight.fighter2.name}`}
-      className={`${width} shrink-0 rounded-md py-2 text-center font-bold hover:bg-neutral-100 hover:text-red-600 dark:hover:bg-neutral-700 dark:hover:text-red-400`}
+      className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-neutral-300 bg-neutral-100 px-2.5 text-sm font-bold text-neutral-700 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 active:scale-95 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100 dark:hover:border-red-400/60 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       title={label}
       to={`/fights/${fight.fightId}`}
     >
-      {content}
+      vs
     </Link>
   );
 }

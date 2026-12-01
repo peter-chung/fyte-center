@@ -53,22 +53,29 @@ function PickBar({ fight, completed = false }) {
   );
 }
 
-// A one-line key in the card header, shown when any fight has a prediction.
+// A one-line key in the card header: what the bars and marks mean (when any
+// fight has a prediction) and that the "vs" pill opens the fight (when any
+// fight has a page). Each item carries its leading "·", so a wrapped line
+// never ends on a dangling separator.
 export function PickLegend({ fights, completed = false }) {
-  if (!fights.some((fight) => fight.prediction)) {
-    return null;
-  }
+  const hasPredictions = fights.some((fight) => fight.prediction);
+  const hasFightPages = fights.some((fight) => fight.fightId);
+  const items = [];
 
-  return (
-    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 whitespace-nowrap text-xs text-neutral-500 dark:text-neutral-400">
-      <span aria-hidden className="flex h-1 w-6 gap-px overflow-hidden rounded-full opacity-80">
-        <span className="h-full w-3/5 bg-red-600" />
-        <span className="h-full flex-1 bg-blue-600" />
+  if (hasPredictions) {
+    items.push(
+      <span className="inline-flex items-center gap-2" key="odds">
+        <span aria-hidden className="flex h-1 w-6 gap-px overflow-hidden rounded-full opacity-80">
+          <span className="h-full w-3/5 bg-red-600" />
+          <span className="h-full flex-1 bg-blue-600" />
+        </span>
+        {completed ? "Model's pre-fight odds" : "Model's win odds"}
       </span>
-      <span>{completed ? "Model's pre-fight odds" : "Model's win odds"}</span>
-      <span aria-hidden>·</span>
-      {completed ? (
-        <>
+    );
+
+    if (completed) {
+      items.push(
+        <span className="inline-flex items-center gap-2" key="marks">
           <span className="inline-flex items-center gap-0.5">
             <Check aria-hidden className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />
             right
@@ -77,12 +84,43 @@ export function PickLegend({ fights, completed = false }) {
             <X aria-hidden className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
             wrong
           </span>
-          <span aria-hidden>·</span>
-        </>
-      ) : null}
-      <Link className="underline hover:text-red-600 dark:hover:text-red-400" to="/model">
+        </span>
+      );
+    }
+  }
+
+  if (hasFightPages) {
+    items.push(
+      <span className="inline-flex items-center gap-1" key="vs">
+        Tap
+        <span className="inline-flex h-4 items-center rounded-sm border border-neutral-300 bg-neutral-100 px-1.5 text-[10px] font-bold text-neutral-700 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-100">
+          vs
+        </span>
+        for {completed ? "fight stats" : "head-to-head"}
+      </span>
+    );
+  }
+
+  if (hasPredictions) {
+    items.push(
+      <Link className="underline hover:text-red-600 dark:hover:text-red-400" key="model" to="/model">
         How it works
       </Link>
+    );
+  }
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 whitespace-nowrap text-xs text-neutral-500 dark:text-neutral-400">
+      {items.map((item, index) => (
+        <span className="inline-flex items-center gap-2" key={item.key}>
+          {index > 0 ? <span aria-hidden>·</span> : null}
+          {item}
+        </span>
+      ))}
     </p>
   );
 }
