@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CalendarDays, Crown, Scale, Tv } from "lucide-react";
+import { CalendarDays, Crown, ExternalLink, Scale, Tv } from "lucide-react";
 
 import BackButton from "./BackButton";
 import Chip from "./Chip";
@@ -345,6 +345,20 @@ function FightPage() {
           <WinProbability fight={fight} />
 
           {fight.completed ? <FightStats fight={fight} /> : <HeadToHead fight={fight} />}
+
+          {fight.completed ? (
+            <p className="pt-6 text-sm text-neutral-500 dark:text-neutral-400">
+              <a
+                className="inline-flex items-center gap-1 hover:underline"
+                href={fight.link}
+                rel="noreferrer"
+                target="_blank"
+              >
+                View on UFC Stats
+                <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+              </a>
+            </p>
+          ) : null}
         </div>
       </div>
     </div>
