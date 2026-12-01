@@ -34,26 +34,29 @@ function FighterButton({ fighter, colorClasses, isLoser }) {
   return (
     <FighterLink
       className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-md px-3 text-md font-medium text-neutral-100 ${colorClasses} ${
-        isLoser ? "opacity-40" : ""
+        isLoser ? "opacity-30" : ""
       }`}
       fighter={fighter}
     >
       <span className="truncate">{fighter.name}</span>
-      {fighter.result === "W" ? <span className="sr-only"> (winner)</span> : null}
+      {fighter.result === "W" ? (
+        <>
+          {/* Phones skip the trophy so the winner's name isn't truncated;
+              the faded loser already shows who won. */}
+          <span aria-hidden="true" className="ml-1.5 hidden shrink-0 sm:inline">
+            🏆
+          </span>
+          <span className="sr-only"> (winner)</span>
+        </>
+      ) : null}
     </FighterLink>
   );
 }
 
+// The winner is shown by dimming the loser's button.
 function FightResult({ fight }) {
   const { fighter1, fighter2, outcome } = fight;
   const hasWinner = outcome === "win";
-  const winner = !hasWinner
-    ? null
-    : fighter1.result === "W"
-      ? "red"
-      : fighter2.result === "W"
-        ? "blue"
-        : null;
   const summary = [fight.weightClass, outcomeLabels[outcome], fight.resultSummary]
     .filter(Boolean)
     .join(" · ");
@@ -66,7 +69,7 @@ function FightResult({ fight }) {
           colorClasses="bg-red-600 hover:bg-red-400"
           isLoser={hasWinner && fighter1.result !== "W"}
         />
-        <VsLink completed fight={fight} winner={winner} />
+        <VsLink completed fight={fight} />
         <FighterButton
           fighter={fighter2}
           colorClasses="bg-blue-600 hover:bg-blue-400"
