@@ -61,4 +61,17 @@ export function formatEventDate(eventDate) {
   });
 }
 
+// "2024-01-01" → "Jan 2024".
+export function monthYear(isoDate) {
+  if (!isoDate) {
+    return "";
+  }
+
+  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export default formatDate;

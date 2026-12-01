@@ -1,6 +1,7 @@
 import { supabase } from "../lib/supabase";
 import { resultSummary } from "./events";
 import { getFighter } from "./fighters";
+import { getModelMetrics, predictionColumns, toPrediction } from "./predictions";
 
 // What each fighter did in the fight (one row per fighter in fight_stats).
 const fightStatColumns = `
@@ -38,49 +39,6 @@ function toFightStats(stat) {
   };
 }
 
-// The model's win probability for this fight, as { red, blue, kind,
-// predictedAt }; null when there's none, or when the matchup has changed
-// since the model saw it (its corners no longer match the fight's).
-function toPrediction(embedded, redId, blueId) {
-  // PostgREST embeds a one-to-one relation as an object; tolerate an array.
-  const row = Array.isArray(embedded) ? embedded[0] : embedded;
-
-  if (!row || row.red_fighter_id !== redId || row.blue_fighter_id !== blueId) {
-    return null;
-  }
-
-  return {
-    red: row.red_win_prob,
-    blue: 1 - row.red_win_prob,
-    // pre_fight: made before the fight; backtest: a completed fight scored by
-    // a model trained only on earlier fights
-    kind: row.kind,
-    predictedAt: row.predicted_at,
-  };
-}
-
-// How the model scored on its latest backtest, for the caption under the
-// probability bar. Optional: the page works without it.
-async function getModelMetrics() {
-  const { data, error } = await supabase
-    .from("model_metrics")
-    .select("accuracy, test_fights, test_start, baseline_red_accuracy")
-    .order("run_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error || !data) {
-    return null;
-  }
-
-  return {
-    accuracy: data.accuracy,
-    testFights: data.test_fights,
-    testStart: data.test_start,
-    baselineRedAccuracy: data.baseline_red_accuracy,
-  };
-}
-
 const cardSectionTitles = {
   main: "Main Card",
   prelims: "Prelims",
@@ -98,7 +56,7 @@ export async function getFight(fightId) {
        method, method_category, finish_round, finish_time, details,
        events ( event_id, name, event_date, completed ),
        fight_stats ( corner, fighter_id, result, ${fightStatColumns} ),
-       fight_predictions ( red_fighter_id, blue_fighter_id, red_win_prob, kind, predicted_at )`
+       ${predictionColumns}`
     )
     .eq("fight_id", fightId)
     .maybeSingle();

@@ -2,6 +2,7 @@ import { Building2, CalendarDays, Clock, MapPin } from "lucide-react";
 
 import Chip from "./Chip";
 import FighterLink from "./FighterLink";
+import PickBar, { PickLegend } from "./PickBar";
 import VsLink from "./VsLink";
 import formatDate from "../utils/formatDate";
 
@@ -37,23 +38,23 @@ function FightCard({ event }) {
         `${fight.fighter1.name}-${fight.fighter2.name}`;
 
       return (
-        <li
-          className="mx-auto flex max-w-2xl items-center justify-center gap-2 pb-2"
-          key={key}
-        >
-          <FighterLink
-            className="inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-md bg-red-600 px-3 text-md font-medium text-neutral-100 hover:bg-red-400"
-            fighter={fight.fighter1}
-          >
-            <span className="truncate">{fight.fighter1.name}</span>
-          </FighterLink>
-          <VsLink fight={fight} />
-          <FighterLink
-            className="inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-md font-medium text-neutral-100 hover:bg-blue-400"
-            fighter={fight.fighter2}
-          >
-            <span className="truncate">{fight.fighter2.name}</span>
-          </FighterLink>
+        <li className="mx-auto max-w-2xl pb-3" key={key}>
+          <div className="flex items-center justify-center gap-2">
+            <FighterLink
+              className="inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-md bg-red-600 px-3 text-md font-medium text-neutral-100 hover:bg-red-400"
+              fighter={fight.fighter1}
+            >
+              <span className="truncate">{fight.fighter1.name}</span>
+            </FighterLink>
+            <VsLink fight={fight} />
+            <FighterLink
+              className="inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-md font-medium text-neutral-100 hover:bg-blue-400"
+              fighter={fight.fighter2}
+            >
+              <span className="truncate">{fight.fighter2.name}</span>
+            </FighterLink>
+          </div>
+          <PickBar fight={fight} />
         </li>
       );
     });
@@ -143,6 +144,7 @@ function FightCard({ event }) {
             {venue && <Chip icon={Building2}>{venue}</Chip>}
             {location && <Chip icon={MapPin}>{location}</Chip>}
           </div>
+          <PickLegend fights={fights} />
         </div>
 
         {hasNoFights ? (

@@ -1,17 +1,20 @@
 import { supabase } from "../lib/supabase";
+import { predictionColumns, toPrediction } from "./predictions";
 
 const validCardSections = new Set(["main", "prelims", "early_prelims"]);
 export const PAST_EVENTS_PAGE_SIZE = 25;
 
-// Event with its fights, each fight's two corners (result + fighter name).
-// PostgREST embeds rows along the foreign keys, so this is one request.
+// Event with its fights, each fight's two corners (result + fighter name)
+// and the model's prediction. PostgREST embeds rows along the foreign keys,
+// so this is one request.
 const eventSelect = (fightsJoin) => `
   event_id, name, event_date, completed, link, city, state, country,
   main_card_start, prelims_start, early_prelims_start,
   ${fightsJoin} (
     fight_id, fight_order, weight_class, card_segment,
     method, method_category, finish_round, finish_time, details,
-    fight_stats ( corner, fighter_id, result, fighters ( first_name, last_name, link ) )
+    fight_stats ( corner, fighter_id, result, fighters ( first_name, last_name, link ) ),
+    ${predictionColumns}
   )
 `;
 
@@ -114,6 +117,7 @@ function toFight(fight) {
     fighter2,
     outcome: fightOutcome([fighter1.result, fighter2.result]),
     resultSummary: resultSummary(fight),
+    prediction: toPrediction(fight.fight_predictions, fighter1.fighterId, fighter2.fighterId),
   };
 }
 
