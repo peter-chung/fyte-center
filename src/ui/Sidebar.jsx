@@ -24,8 +24,11 @@ const tabs = [
   { key: "results", label: "Results", to: "/results", Icon: Trophy },
 ];
 
+// `activeTab` picks which list is shown; `highlightTab` is false on pages
+// outside both tabs (the model page), which keep the list but mark neither tab.
 function Sidebar({
   activeTab,
+  highlightTab = true,
   upcomingEvents,
   pastEvents,
   selectedEventId,
@@ -51,7 +54,7 @@ function Sidebar({
                   key={tab.key}
                   to={tab.to}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-center text-sm font-semibold transition-colors ${
-                    activeTab === tab.key
+                    highlightTab && activeTab === tab.key
                       ? "bg-white text-red-600 shadow-sm dark:bg-neutral-800 dark:text-red-400"
                       : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
                   }`}

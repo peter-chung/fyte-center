@@ -87,6 +87,7 @@ function Layout() {
       <Navbar />
       <Sidebar
         activeTab={activeTab}
+        highlightTab={pathname !== "/model"}
         upcomingEvents={upcomingEvents}
         pastEvents={pastEvents}
         selectedEventId={highlightedEventId}
