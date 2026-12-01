@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Check, ExternalLink, X } from "lucide-react";
 
 import Loader from "./Loader";
 import NotFound from "./NotFound";
@@ -138,6 +138,19 @@ function HowItWorks({ metrics }) {
         It only sees the stats. Injuries, weight cuts, short-notice replacements and style
         matchups aren&apos;t in its data, and fights are hard to predict: treat the numbers as
         what the record says, not a sure thing.
+      </p>
+      <p className="text-xs text-neutral-500 dark:text-neutral-400">
+        Fight data and results from{" "}
+        <a
+          className="inline-flex items-center gap-0.5 underline hover:text-red-600 dark:hover:text-red-400"
+          href="http://ufcstats.com"
+          rel="noreferrer"
+          target="_blank"
+        >
+          UFC Stats
+          <ExternalLink aria-hidden="true" className="h-3 w-3" />
+        </a>
+        .
       </p>
     </div>
   );

@@ -92,7 +92,6 @@ function FightCard({ event }) {
 
   const {
     fights = [],
-    link,
     title,
     dateTime,
     venue,
@@ -134,11 +133,7 @@ function FightCard({ event }) {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-600 dark:text-red-400">
             Upcoming Event
           </p>
-          <h2 className="pt-2 text-3xl font-semibold sm:text-4xl">
-            <a href={link || undefined} rel="noreferrer" target="_blank">
-              {title}
-            </a>
-          </h2>
+          <h2 className="pt-2 text-3xl font-semibold sm:text-4xl">{title}</h2>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-300">
             <Chip icon={CalendarDays}>{formatDate(dateTime)}</Chip>
             {venue && <Chip icon={Building2}>{venue}</Chip>}

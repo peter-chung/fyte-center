@@ -91,6 +91,8 @@ export async function getFight(fightId) {
     eventName: data.events?.name || "Unnamed Event",
     eventDate: data.events?.event_date ?? null,
     completed: Boolean(data.events?.completed),
+    // fight_id is the id in the UFC Stats fight-details URL it was scraped from.
+    link: `http://ufcstats.com/fight-details/${data.fight_id}`,
     resultSummary: resultSummary(data),
     red: red && { ...red, result: cornerOf(1)?.result ?? null },
     blue: blue && { ...blue, result: cornerOf(2)?.result ?? null },
