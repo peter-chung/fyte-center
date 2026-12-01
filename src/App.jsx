@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { DarkModeProvider } from "./context/DarkModeContext";
@@ -5,8 +6,11 @@ import Layout from "./ui/Layout";
 import EventPage from "./ui/EventPage";
 import FightPage from "./ui/FightPage";
 import FighterPage from "./ui/FighterPage";
-import ModelPage from "./ui/ModelPage";
+import Loader from "./ui/Loader";
 import NotFound from "./ui/NotFound";
+
+// Chart pages load on demand so Recharts stays out of the first download.
+const ModelPage = lazy(() => import("./ui/ModelPage"));
 
 // /                  → next upcoming card
 // /results           → most recent results
@@ -25,7 +29,14 @@ function App() {
             <Route path="events/:eventId" element={<EventPage />} />
             <Route path="fighters/:fighterId" element={<FighterPage />} />
             <Route path="fights/:fightId" element={<FightPage />} />
-            <Route path="model" element={<ModelPage />} />
+            <Route
+              path="model"
+              element={
+                <Suspense fallback={<Loader inline />}>
+                  <ModelPage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

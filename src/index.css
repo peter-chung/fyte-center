@@ -2,6 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme variables for shadcn/ui components (hsl channels, used through
+   tailwind.config.js). Matched to the colors the site already uses:
+   neutral grays, red-600 for the red corner and accents, blue-600 for the
+   blue corner. There's deliberately no shadcn base rule recoloring every
+   border or the body, so existing pages don't change. */
+@layer base {
+  :root {
+    --background: 0 0% 100%; /* white */
+    --foreground: 0 0% 14.9%; /* neutral-800 */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 14.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 14.9%;
+    --primary: 0 72.2% 50.6%; /* red-600 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96.1%; /* neutral-100 */
+    --secondary-foreground: 0 0% 14.9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%; /* neutral-500 */
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 14.9%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 89.8%; /* neutral-200 */
+    --input: 0 0% 89.8%;
+    --ring: 0 72.2% 50.6%;
+    --radius: 0.5rem;
+    --chart-1: 0 72.2% 50.6%; /* red corner, red-600 */
+    --chart-2: 221.2 83.2% 53.3%; /* blue corner, blue-600 */
+    --chart-3: 0 0% 63.9%; /* neutral-400, reference lines */
+    --chart-4: 142.1 76.2% 36.3%; /* green-600 */
+    --chart-5: 32.1 94.6% 43.7%; /* amber-600 */
+  }
+
+  .dark {
+    --background: 0 0% 14.9%; /* neutral-800 */
+    --foreground: 0 0% 100%;
+    --card: 0 0% 14.9%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 14.9%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 72.2% 50.6%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 25.1%; /* neutral-700 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 25.1%;
+    --muted-foreground: 0 0% 63.9%; /* neutral-400 */
+    --accent: 0 0% 25.1%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 25.1%; /* neutral-700 */
+    --input: 0 0% 25.1%;
+    --ring: 0 72.2% 50.6%;
+    --chart-1: 0 72.2% 50.6%;
+    --chart-2: 221.2 83.2% 53.3%;
+    --chart-3: 0 0% 45.1%; /* neutral-500 */
+    --chart-4: 142.1 70.6% 45.3%; /* green-500 */
+    --chart-5: 37.7 92.1% 50.2%; /* amber-500 */
+  }
+}
+
 :root {
   --scrollbar-size: 12px;
   --scrollbar-track: #f5f5f5;

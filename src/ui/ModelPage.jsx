@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ExternalLink, X } from "lucide-react";
 
+import ConfidenceChart from "./ConfidenceChart";
 import Loader from "./Loader";
 import NotFound from "./NotFound";
 import { getModelRecord } from "../data/modelRecord";
@@ -64,10 +65,10 @@ function Calibration({ buckets }) {
     <table className="w-full text-sm">
       <thead>
         <tr className="text-xs text-neutral-500 dark:text-neutral-400">
-          <th className="py-2 text-left font-normal">Favorite&apos;s chance</th>
+          <th className="py-2 text-left font-normal">How sure the model was</th>
           <th className="py-2 text-right font-normal">Fights</th>
-          <th className="py-2 text-right font-normal">Model said</th>
-          <th className="py-2 text-right font-normal">Favorite won</th>
+          <th className="py-2 text-right font-normal">Model&apos;s odds</th>
+          <th className="py-2 text-right font-normal">Actually won</th>
         </tr>
       </thead>
       <tbody>
@@ -202,13 +203,19 @@ function ModelPage() {
 
         {record.calibration.length ? (
           <section className="mx-auto max-w-2xl pt-8">
-            <h3 className="pb-1 text-lg font-medium">When the model says 60%, is it 60%?</h3>
+            <h3 className="pb-1 text-lg font-medium">How often the model&apos;s pick wins</h3>
             <p className="pb-2 text-sm text-neutral-500 dark:text-neutral-400">
-              Graded picks grouped by how strongly the model favored someone (50–50 calls left
-              out). When the last two columns are close, the percentages can be taken at face
-              value.
+              Graded picks grouped by how sure the model was (50–50 calls left out). Close calls
+              are near a coin flip; confident picks win much more often. When a bar reaches its
+              mark, the model&apos;s percentages mean what they say.
             </p>
-            <Calibration buckets={record.calibration} />
+            <ConfidenceChart buckets={record.calibration} />
+            <details className="pt-3 text-left">
+              <summary className="cursor-pointer text-center text-sm text-neutral-500 hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400">
+                Show the numbers
+              </summary>
+              <Calibration buckets={record.calibration} />
+            </details>
           </section>
         ) : null}
 
