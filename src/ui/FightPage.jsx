@@ -77,8 +77,9 @@ function formatClock(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-// Fought fight: what each corner did, with whoever did more marked.
-function fightStatRows(red, blue) {
+// Fought fight: what each corner did, with whoever did more marked. Rounds
+// (see getFightRounds) add a by-round section when the fight went past round 1.
+function fightStatRows(red, blue, rounds = []) {
   const row = (label, format, number) => ({
     label,
     red: plain(format(red)),
@@ -92,14 +93,31 @@ function fightStatRows(red, blue) {
   // add up to the same significant strikes, so one scale covers all six rows.
   const barKeys = ["head", "body", "leg", "distance", "clinch", "ground"];
   const scale = Math.max(1, ...barKeys.flatMap((key) => [red[key].attempted, blue[key].attempted]));
-  const bars = (label, key) => ({
+  const barRow = (label, redStrikes, blueStrikes, rowScale) => ({
     label,
     bars: true,
-    scale,
-    red: red[key],
-    blue: blue[key],
-    edge: edge(red[key].landed, blue[key].landed),
+    scale: rowScale,
+    red: redStrikes,
+    blue: blueStrikes,
+    edge: edge(redStrikes.landed, blueStrikes.landed),
   });
+  const bars = (label, key) => barRow(label, red[key], blue[key], scale);
+
+  // Rounds get their own scale: each is a fraction of the fight, so on the
+  // shared scale above their bars would be too short to read.
+  const roundScale = Math.max(
+    1,
+    ...rounds.flatMap((round) => [round.red.attempted, round.blue.attempted])
+  );
+  const roundRows =
+    rounds.length > 1
+      ? [
+          { heading: "Significant strikes by round" },
+          ...rounds.map((round) =>
+            barRow(`Round ${round.round}`, round.red, round.blue, roundScale)
+          ),
+        ]
+      : [];
 
   return [
     row("Knockdowns", (s) => String(s.knockdowns), (s) => s.knockdowns),
@@ -114,6 +132,7 @@ function fightStatRows(red, blue) {
     row("Submission attempts", (s) => String(s.subAttempts), (s) => s.subAttempts),
     row("Reversals", (s) => String(s.reversals), (s) => s.reversals),
     row("Control time", (s) => formatClock(s.controlSeconds), (s) => s.controlSeconds),
+    ...roundRows,
     { heading: "Significant strikes by target" },
     bars("Head", "head"),
     bars("Body", "body"),
@@ -313,7 +332,7 @@ function FightStats({ fight }) {
 
   return (
     <>
-      <ComparisonTable rows={fightStatRows(stats.red, stats.blue)} />
+      <ComparisonTable rows={fightStatRows(stats.red, stats.blue, fight.rounds)} />
       <p className="pt-4 text-xs text-neutral-500 dark:text-neutral-400">
         Highlighted values show who did more. Strikes are landed of attempted: in the bars,
         solid is landed and faded is attempted.

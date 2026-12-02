@@ -39,6 +39,36 @@ function toFightStats(stat) {
   };
 }
 
+// Significant strikes per round for each corner, in round order:
+// [{ round: 1, red: { landed, attempted }, blue: { landed, attempted } }, ...].
+// Empty if there are none, or if they can't be loaded: the page then just
+// leaves the round section out rather than failing.
+async function getFightRounds(fightId) {
+  const { data, error } = await supabase
+    .from("fight_round_stats")
+    .select("corner, round, sig_str_landed, sig_str_attempted")
+    .eq("fight_id", fightId)
+    .order("round");
+
+  if (error) {
+    console.warn(`Loading round stats failed: ${error.message}`);
+    return [];
+  }
+
+  const rounds = new Map();
+  for (const row of data) {
+    const round = rounds.get(row.round) ?? { round: row.round, red: null, blue: null };
+    round[row.corner === 1 ? "red" : "blue"] = {
+      landed: row.sig_str_landed ?? 0,
+      attempted: row.sig_str_attempted ?? 0,
+    };
+    rounds.set(row.round, round);
+  }
+
+  // A round only counts when both corners have numbers for it.
+  return [...rounds.values()].filter((round) => round.red && round.blue);
+}
+
 const cardSectionTitles = {
   main: "Main Card",
   prelims: "Prelims",
@@ -75,11 +105,13 @@ export async function getFight(fightId) {
     cornerOf(1)?.fighter_id,
     cornerOf(2)?.fighter_id
   );
-  const [red, blue, model] = await Promise.all([
+  const completed = Boolean(data.events?.completed);
+  const [red, blue, model, rounds] = await Promise.all([
     ...[cornerOf(1), cornerOf(2)].map((stat) =>
       stat?.fighter_id ? getFighter(stat.fighter_id) : null
     ),
     prediction ? getModelMetrics() : null,
+    completed ? getFightRounds(data.fight_id) : [],
   ]);
 
   return {
@@ -90,7 +122,7 @@ export async function getFight(fightId) {
     eventId: data.events?.event_id ?? null,
     eventName: data.events?.name || "Unnamed Event",
     eventDate: data.events?.event_date ?? null,
-    completed: Boolean(data.events?.completed),
+    completed,
     // fight_id is the id in the UFC Stats fight-details URL it was scraped from.
     link: `http://ufcstats.com/fight-details/${data.fight_id}`,
     resultSummary: resultSummary(data),
@@ -103,5 +135,6 @@ export async function getFight(fightId) {
       red: toFightStats(cornerOf(1)),
       blue: toFightStats(cornerOf(2)),
     },
+    rounds,
   };
 }
