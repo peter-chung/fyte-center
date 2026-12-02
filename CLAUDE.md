@@ -12,7 +12,7 @@ UFC event cards, fight stats, fighter profiles and model predictions. Vite + Rea
 - **Styling:** hand-written Tailwind, using the neutral/red/blue palette (red corner = red-600, blue corner = blue-600; -500 shades in dark mode). Dark mode is class-based.
 - **shadcn/ui:** add components with `npx shadcn@2.3.0 add <name>`. 2.3.0 is the last version for Tailwind 3; newer versions assume Tailwind 4. Theme variables live in `src/index.css` and are tuned to match the existing palette. There's deliberately no global shadcn border/body rule.
 - **Charts:** Recharts through shadcn's `ChartContainer`. Any component that imports Recharts must be lazy-loaded with `React.lazy`, so the library stays out of the main bundle. Simple bars stay plain Tailwind.
-- **Flowbite:** only the mobile sidebar drawer still uses it. It's being phased out.
+- **Mobile menu:** below `md` the sidebar opens in a shadcn Sheet (`src/ui/Sidebar.jsx`); Flowbite has been removed.
 
 ## Before opening a PR
 1. `npx eslint src`
