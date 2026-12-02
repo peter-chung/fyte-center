@@ -141,7 +141,9 @@ function SidebarContent({
 }
 
 // Fixed on the left from md up; on smaller screens the same contents open in
-// a sheet from the navbar's menu button, closing when a link is tapped.
+// a sheet from the navbar's menu button, closing when a link is tapped. The
+// sheet is the screen width minus 56px (always a strip to tap out), capped
+// at 320px.
 function Sidebar({ menuOpen, onMenuOpenChange, ...contentProps }) {
   return (
     <>
@@ -155,7 +157,7 @@ function Sidebar({ menuOpen, onMenuOpenChange, ...contentProps }) {
       <Sheet onOpenChange={onMenuOpenChange} open={menuOpen}>
         <SheetContent
           aria-describedby={undefined}
-          className="flex w-72 flex-col gap-0 border-neutral-200 bg-white p-0 dark:border-neutral-700 dark:bg-neutral-800"
+          className="flex w-[calc(100%-3.5rem)] max-w-xs flex-col gap-0 border-neutral-200 sm:max-w-xs bg-white p-0 dark:border-neutral-700 dark:bg-neutral-800"
           onClick={(event) => event.target.closest("a") && onMenuOpenChange(false)}
           side="left"
         >
