@@ -24,7 +24,7 @@ const fullName = (row) =>
 
 // date_of_birth is a bare date ("1992-10-14"); compare calendar parts so the
 // time zone can't shift it by a day.
-function ageOn(dateOfBirth, today = new Date()) {
+export function ageOn(dateOfBirth, today = new Date()) {
   if (!dateOfBirth) {
     return null;
   }
@@ -36,7 +36,7 @@ function ageOn(dateOfBirth, today = new Date()) {
 }
 
 // 75 → 6' 3"
-function formatHeight(inches) {
+export function formatHeight(inches) {
   if (!inches) {
     return "";
   }
@@ -44,7 +44,7 @@ function formatHeight(inches) {
   return `${Math.floor(inches / 12)}' ${inches % 12}"`;
 }
 
-function formatRecord(wins, losses, draws, noContests) {
+export function formatRecord(wins, losses, draws, noContests) {
   if (wins == null && losses == null) {
     return "";
   }
@@ -55,16 +55,16 @@ function formatRecord(wins, losses, draws, noContests) {
 
 // How long a fight lasted: the full rounds before the finishing round, plus
 // the clock in it ("4:58"). Null if the timing is missing.
-function fightSeconds(fight) {
-  const [minutes, seconds] = (fight.finish_time ?? "").split(":").map(Number);
+export function fightSeconds(fight) {
+  const clock = /^(\d+):(\d{2})$/.exec(fight.finish_time ?? "");
   const rounds = fight.round_lengths_seconds;
 
-  if (!fight.finish_round || !rounds || Number.isNaN(minutes) || Number.isNaN(seconds)) {
+  if (!fight.finish_round || !rounds || !clock) {
     return null;
   }
 
   const fullRounds = rounds.slice(0, fight.finish_round - 1).reduce((sum, length) => sum + length, 0);
-  return fullRounds + minutes * 60 + seconds;
+  return fullRounds + Number(clock[1]) * 60 + Number(clock[2]);
 }
 
 function toHistoryEntry(fighterId, stat) {
