@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
-import { initFlowbite } from "flowbite";
 
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
@@ -14,6 +13,7 @@ function Layout() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [lastEventTab, setLastEventTab] = useState("upcoming");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const { pathname } = useLocation();
   const selectedEventId = useMatch("/events/:eventId")?.params.eventId ?? null;
@@ -34,16 +34,6 @@ function Layout() {
 
     loadEvents();
   }, []);
-
-  useEffect(() => {
-    initFlowbite();
-  }, [isLoading]);
-
-  // On mobile the sidebar is a Flowbite drawer; close it after picking an
-  // event so the card isn't left hidden behind it. (No-op on desktop.)
-  useEffect(() => {
-    window.FlowbiteInstances?.getInstance("Drawer", "default-sidebar")?.hide();
-  }, [pathname]);
 
   const loadMorePast = async () => {
     try {
@@ -84,8 +74,10 @@ function Layout() {
 
   return (
     <div className="min-h-screen text-neutral-800 dark:text-white bg-white dark:bg-neutral-800">
-      <Navbar />
+      <Navbar onOpenMenu={() => setMenuOpen(true)} />
       <Sidebar
+        menuOpen={menuOpen}
+        onMenuOpenChange={setMenuOpen}
         activeTab={activeTab}
         highlightTab={pathname !== "/model"}
         upcomingEvents={upcomingEvents}
