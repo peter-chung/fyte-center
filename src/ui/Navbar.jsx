@@ -4,20 +4,18 @@ import { Menu } from "lucide-react";
 import DarkModeToggle from "./DarkModeToggle";
 import SearchBox from "./SearchBox";
 
-function Navbar() {
+function Navbar({ onOpenMenu }) {
   return (
     <nav className="fixed top-0 z-50 w-full shadow-md bg-white border-b border-neutral-200 dark:bg-neutral-800 dark:border-neutral-700">
       <div className="px-3 py-3 lg:px-5 lg:pl-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center justify-start rtl:justify-end">
             <button
-              data-drawer-target="default-sidebar"
-              data-drawer-toggle="default-sidebar"
-              aria-controls="default-sidebar"
+              onClick={onOpenMenu}
               type="button"
               className="inline-flex items-center pr-2 ms-3 text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600 "
             >
-              <span className="sr-only">Open sidebar</span>
+              <span className="sr-only">Open menu</span>
               <Menu aria-hidden="true" className="h-6 w-6" />
             </button>
 

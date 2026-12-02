@@ -1,4 +1,3 @@
-import flowbitePlugin from "flowbite/plugin";
 import animatePlugin from "tailwindcss-animate";
 
 // Theme colors for shadcn/ui components come from CSS variables in
@@ -8,13 +7,8 @@ const themeColor = (name) => `hsl(var(--${name}))`;
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  // Set explicitly: the Flowbite plugin also sets it, but it's on its way out.
   darkMode: ["class"],
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-    "node_modules/flowbite-react/lib/esm/**/*.js",
-    "./node_modules/flowbite/**/*.js",
-  ],
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       colors: {
@@ -46,5 +40,5 @@ export default {
       },
     },
   },
-  plugins: [flowbitePlugin, animatePlugin],
+  plugins: [animatePlugin],
 };
