@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files (.env.local is also covered by *.local above)
+.env
+.env.*
+!.env.example
+
+# Vercel CLI project link
+.vercel
+
+# Claude Code: per-machine settings and personal notes (CLAUDE.md is shared)
+.claude/settings.local.json
+CLAUDE.local.md
