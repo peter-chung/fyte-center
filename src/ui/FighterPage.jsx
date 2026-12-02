@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import {
@@ -18,6 +18,81 @@ import ResultBadge from "./ResultBadge";
 import { getFighter } from "../data/fighters";
 import { careerStatDisplay, statRows } from "../utils/fighterStats";
 import { formatEventDate } from "../utils/formatDate";
+
+// Recharts is only needed here and on /model, so it loads with the chart.
+const StrikingChart = lazy(() => import("./StrikingChart"));
+
+// The chart needs a few fights before a trend means anything.
+const MIN_CHART_FIGHTS = 3;
+
+const methods = [
+  { key: "KO/TKO", label: "KO/TKO" },
+  { key: "SUB", label: "Submission" },
+  { key: "DEC", label: "Decision" },
+];
+
+// UFC wins and losses by how the fight ended. Anything else (DQ, overturned,
+// missing) goes under "Other", shown only when there is some.
+function methodCounts(history) {
+  const counts = { W: {}, L: {} };
+
+  for (const entry of history) {
+    if (!entry.completed || !counts[entry.result]) {
+      continue;
+    }
+    const key = methods.some((method) => method.key === entry.methodCategory)
+      ? entry.methodCategory
+      : "Other";
+    counts[entry.result][key] = (counts[entry.result][key] ?? 0) + 1;
+  }
+
+  return counts;
+}
+
+function MethodBreakdown({ history }) {
+  const counts = methodCounts(history);
+  const hasOther = counts.W.Other || counts.L.Other;
+  const columns = hasOther ? [...methods, { key: "Other", label: "Other" }] : methods;
+  const rows = [
+    { key: "W", label: "Wins" },
+    { key: "L", label: "Losses" },
+  ];
+
+  return (
+    <table className="w-full table-fixed text-sm">
+      <thead>
+        <tr className="text-xs text-neutral-500 dark:text-neutral-400">
+          <td />
+          {columns.map((column) => (
+            <th className="pb-1 font-normal" key={column.key} scope="col">
+              {column.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr className="border-t border-neutral-200 dark:border-neutral-700" key={row.key}>
+            <th className="py-2 text-left font-medium" scope="row">
+              {row.label}
+            </th>
+            {columns.map((column) => {
+              const count = counts[row.key][column.key] ?? 0;
+              return (
+                <td
+                  className={`py-2 text-lg tabular-nums ${count ? "font-semibold" : "text-neutral-400"}`}
+                  key={column.key}
+                >
+                  {count}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 function HistoryRow({ entry }) {
   const { opponent } = entry;
@@ -99,6 +174,11 @@ function FighterPage() {
     { icon: Footprints, text: fighter.stance },
   ].filter((chip) => chip.text);
   const hasStats = statRows.some((row) => fighter.careerStats[row.key] != null);
+  const hasResults = fighter.history.some((entry) => entry.result === "W" || entry.result === "L");
+  // Oldest first, so the chart reads left to right through the career.
+  const chartFights = fighter.history
+    .filter((entry) => entry.completed && entry.strikes)
+    .reverse();
 
   return (
     <div className="pt-24 md:ml-60">
@@ -162,6 +242,25 @@ function FighterPage() {
                 );
               })}
             </div>
+          </section>
+        ) : null}
+
+        {hasResults ? (
+          <section className="mx-auto max-w-2xl pt-6">
+            <h3 className="pb-2 text-lg font-medium">How Their UFC Fights Ended</h3>
+            <MethodBreakdown history={fighter.history} />
+          </section>
+        ) : null}
+
+        {chartFights.length >= MIN_CHART_FIGHTS ? (
+          <section className="mx-auto max-w-2xl pt-6">
+            <h3 className="text-lg font-medium">Striking Difference by Fight</h3>
+            <p className="pb-2 text-sm text-neutral-500 dark:text-neutral-400">
+              Significant strikes landed minus absorbed, each UFC fight, oldest to newest
+            </p>
+            <Suspense fallback={<div className="h-60" />}>
+              <StrikingChart fights={chartFights} />
+            </Suspense>
           </section>
         ) : null}
 

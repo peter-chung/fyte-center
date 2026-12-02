@@ -56,8 +56,8 @@
     --border: 0 0% 25.1%; /* neutral-700 */
     --input: 0 0% 25.1%;
     --ring: 0 72.2% 50.6%;
-    --chart-1: 0 72.2% 50.6%;
-    --chart-2: 221.2 83.2% 53.3%;
+    --chart-1: 0 84.2% 60.2%; /* red-500: brighter on the dark background */
+    --chart-2: 217.2 91.2% 59.8%; /* blue-500 */
     --chart-3: 0 0% 45.1%; /* neutral-500 */
     --chart-4: 142.1 70.6% 45.3%; /* green-500 */
     --chart-5: 37.7 92.1% 50.2%; /* amber-500 */
