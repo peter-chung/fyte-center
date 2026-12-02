@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { CalendarDays, ChevronDown, LoaderCircle, Target, Trophy } from "lucide-react";
+import { Activity, CalendarDays, ChevronDown, LoaderCircle, Target, Trophy } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { formatEventDate } from "../utils/formatDate";
@@ -19,6 +19,12 @@ function getEventTitleParts(title) {
     matchup: matchup || label || "Unnamed Event",
   };
 }
+
+// Pages outside the event tabs, pinned to the bottom of the sidebar.
+const footerLinks = [
+  { to: "/model", label: "Model record", Icon: Target },
+  { to: "/status", label: "Pipeline status", Icon: Activity },
+];
 
 const tabs = [
   { key: "upcoming", label: "Upcoming", to: "/", Icon: CalendarDays },
@@ -121,20 +127,23 @@ function SidebarContent({
         ) : null}
       </div>
 
-      <div className="shrink-0 border-t border-neutral-200 px-3 py-3 dark:border-neutral-700">
-        <NavLink
-          to="/model"
-          className={({ isActive }) =>
-            `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-              isActive
-                ? "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
-                : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
-            }`
-          }
-        >
-          <Target aria-hidden="true" className="h-4 w-4" />
-          Model record
-        </NavLink>
+      <div className="shrink-0 space-y-1 border-t border-neutral-200 px-3 py-3 dark:border-neutral-700">
+        {footerLinks.map((link) => (
+          <NavLink
+            className={({ isActive }) =>
+              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                isActive
+                  ? "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
+                  : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
+              }`
+            }
+            key={link.to}
+            to={link.to}
+          >
+            <link.Icon aria-hidden="true" className="h-4 w-4" />
+            {link.label}
+          </NavLink>
+        ))}
       </div>
     </div>
   );
