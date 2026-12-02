@@ -88,6 +88,19 @@ function fightStatRows(red, blue) {
   const strikes = (label, key) =>
     row(label, (s) => ofAttempts(s[key]), (s) => s[key].landed);
 
+  // Target and position rows are drawn as mirrored bars. Both breakdowns
+  // add up to the same significant strikes, so one scale covers all six rows.
+  const barKeys = ["head", "body", "leg", "distance", "clinch", "ground"];
+  const scale = Math.max(1, ...barKeys.flatMap((key) => [red[key].attempted, blue[key].attempted]));
+  const bars = (label, key) => ({
+    label,
+    bars: true,
+    scale,
+    red: red[key],
+    blue: blue[key],
+    edge: edge(red[key].landed, blue[key].landed),
+  });
+
   return [
     row("Knockdowns", (s) => String(s.knockdowns), (s) => s.knockdowns),
     strikes("Sig. strikes", "sigStr"),
@@ -102,13 +115,13 @@ function fightStatRows(red, blue) {
     row("Reversals", (s) => String(s.reversals), (s) => s.reversals),
     row("Control time", (s) => formatClock(s.controlSeconds), (s) => s.controlSeconds),
     { heading: "Significant strikes by target" },
-    strikes("Head", "head"),
-    strikes("Body", "body"),
-    strikes("Leg", "leg"),
+    bars("Head", "head"),
+    bars("Body", "body"),
+    bars("Leg", "leg"),
     { heading: "Significant strikes by position" },
-    strikes("Distance", "distance"),
-    strikes("Clinch", "clinch"),
-    strikes("Ground", "ground"),
+    bars("Distance", "distance"),
+    bars("Clinch", "clinch"),
+    bars("Ground", "ground"),
   ];
 }
 
@@ -177,6 +190,42 @@ function StatCell({ stat, highlight, side }) {
   );
 }
 
+const barStyles = {
+  red: { landed: "bg-red-600 dark:bg-red-500", attempted: "bg-red-600/20 dark:bg-red-500/25" },
+  blue: { landed: "bg-blue-600 dark:bg-blue-500", attempted: "bg-blue-600/20 dark:bg-blue-500/25" },
+};
+
+// One corner's half of a mirrored bar row. The faded track is strikes
+// attempted, the solid part inside it is strikes landed; both grow outward
+// from the center label, with "landed of attempted" at the tip.
+function StrikeBarCell({ strikes, scale, highlight, side }) {
+  const { landed, attempted } = strikes;
+  const isRed = side === "red";
+  const style = barStyles[side];
+  const number = highlight ? `font-semibold ${cornerStyles[side].text}` : "";
+
+  return (
+    <td className={`py-2.5 ${isRed ? "pr-2" : "pl-2"}`}>
+      <div className={`flex items-center gap-1.5 ${isRed ? "flex-row-reverse" : ""}`}>
+        {/* Leaves room for the label, so the longest bar still fits. */}
+        <div
+          className={`flex h-3 shrink-0 overflow-hidden rounded-sm ${style.attempted} ${isRed ? "justify-end" : ""}`}
+          style={{ width: `calc((100% - 4.5rem) * ${attempted / scale})` }}
+        >
+          <div
+            className={`h-full ${style.landed}`}
+            style={{ width: attempted ? `${(landed / attempted) * 100}%` : 0 }}
+          />
+        </div>
+        <span className="whitespace-nowrap text-sm tabular-nums">
+          <span className={number}>{landed}</span>
+          <span className="text-neutral-500 dark:text-neutral-400"> of {attempted}</span>
+        </span>
+      </div>
+    </td>
+  );
+}
+
 function ComparisonTable({ rows, children }) {
   return (
     <table className="w-full table-fixed text-sm">
@@ -190,14 +239,32 @@ function ComparisonTable({ rows, children }) {
             </tr>
           ) : (
             <tr className="border-t border-neutral-200 dark:border-neutral-700" key={row.label}>
-              <StatCell highlight={row.edge === "red"} side="red" stat={row.red} />
+              {row.bars ? (
+                <StrikeBarCell
+                  highlight={row.edge === "red"}
+                  scale={row.scale}
+                  side="red"
+                  strikes={row.red}
+                />
+              ) : (
+                <StatCell highlight={row.edge === "red"} side="red" stat={row.red} />
+              )}
               <th
                 className="w-28 px-1 py-2.5 text-center text-xs font-normal text-neutral-500 sm:w-48 dark:text-neutral-400"
                 scope="row"
               >
                 {row.label}
               </th>
-              <StatCell highlight={row.edge === "blue"} side="blue" stat={row.blue} />
+              {row.bars ? (
+                <StrikeBarCell
+                  highlight={row.edge === "blue"}
+                  scale={row.scale}
+                  side="blue"
+                  strikes={row.blue}
+                />
+              ) : (
+                <StatCell highlight={row.edge === "blue"} side="blue" stat={row.blue} />
+              )}
             </tr>
           )
         )}
@@ -248,7 +315,8 @@ function FightStats({ fight }) {
     <>
       <ComparisonTable rows={fightStatRows(stats.red, stats.blue)} />
       <p className="pt-4 text-xs text-neutral-500 dark:text-neutral-400">
-        Highlighted values show who did more. Strikes are landed of attempted.
+        Highlighted values show who did more. Strikes are landed of attempted: in the bars,
+        solid is landed and faded is attempted.
       </p>
     </>
   );
