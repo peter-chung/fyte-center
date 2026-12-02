@@ -15,7 +15,7 @@ UFC event cards, fight stats, fighter profiles and model predictions. Vite + Rea
 - **Mobile menu:** below `md` the sidebar opens in a shadcn Sheet (`src/ui/Sidebar.jsx`); Flowbite has been removed.
 
 ## Before opening a PR
-1. `npx eslint src`
+1. `npm run lint` and `npm test` (Vitest; tests sit next to the code as `*.test.js`). Keep pure logic in `src/utils/` or `src/data/` so it can be tested, not inside components.
 2. `npm run build`: the main `index-*.js` chunk should stay around 160 KB gzipped or less.
 3. Run `npm run dev` and check every page you touched in light mode, dark mode and at 390px width: no console errors, no horizontal scroll. Playwright screenshots work well for this.
 

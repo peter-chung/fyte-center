@@ -12,7 +12,7 @@ const fightStatColumns = `
   clinch_str_landed, clinch_str_attempted, ground_str_landed, ground_str_attempted
 `;
 
-function toFightStats(stat) {
+export function toFightStats(stat) {
   if (!stat || stat.sig_str_attempted == null) {
     return null; // not fought yet, or ufcstats has no stats for it (older fights)
   }
@@ -55,8 +55,15 @@ async function getFightRounds(fightId) {
     return [];
   }
 
+  return groupRounds(data);
+}
+
+// fight_round_stats rows (one per corner per round) → one entry per round
+// with both corners, in round order. A round only counts when both corners
+// have numbers for it.
+export function groupRounds(rows) {
   const rounds = new Map();
-  for (const row of data) {
+  for (const row of rows) {
     const round = rounds.get(row.round) ?? { round: row.round, red: null, blue: null };
     round[row.corner === 1 ? "red" : "blue"] = {
       landed: row.sig_str_landed ?? 0,
@@ -65,8 +72,9 @@ async function getFightRounds(fightId) {
     rounds.set(row.round, round);
   }
 
-  // A round only counts when both corners have numbers for it.
-  return [...rounds.values()].filter((round) => round.red && round.blue);
+  return [...rounds.values()]
+    .filter((round) => round.red && round.blue)
+    .sort((a, b) => a.round - b.round);
 }
 
 const cardSectionTitles = {

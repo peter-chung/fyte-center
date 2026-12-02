@@ -18,36 +18,13 @@ import ResultBadge from "./ResultBadge";
 import { getFighter } from "../data/fighters";
 import { careerStatDisplay, statRows } from "../utils/fighterStats";
 import { formatEventDate } from "../utils/formatDate";
+import { methodCounts, methods } from "../utils/fightMethods";
 
 // Recharts is only needed here and on /model, so it loads with the chart.
 const StrikingChart = lazy(() => import("./StrikingChart"));
 
 // The chart needs a few fights before a trend means anything.
 const MIN_CHART_FIGHTS = 3;
-
-const methods = [
-  { key: "KO/TKO", label: "KO/TKO" },
-  { key: "SUB", label: "Submission" },
-  { key: "DEC", label: "Decision" },
-];
-
-// UFC wins and losses by how the fight ended. Anything else (DQ, overturned,
-// missing) goes under "Other", shown only when there is some.
-function methodCounts(history) {
-  const counts = { W: {}, L: {} };
-
-  for (const entry of history) {
-    if (!entry.completed || !counts[entry.result]) {
-      continue;
-    }
-    const key = methods.some((method) => method.key === entry.methodCategory)
-      ? entry.methodCategory
-      : "Other";
-    counts[entry.result][key] = (counts[entry.result][key] ?? 0) + 1;
-  }
-
-  return counts;
-}
 
 function MethodBreakdown({ history }) {
   const counts = methodCounts(history);
