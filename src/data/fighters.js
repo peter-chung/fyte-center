@@ -4,15 +4,17 @@ import { resultSummary } from "./events";
 // A fighter's profile plus every fight they're in (past and booked), each with
 // its event and both corners, so the opponent can be picked out. One request:
 // PostgREST embeds rows along the foreign keys. Takedown attempts (theirs and
-// the opponent's) tell a real 0% takedown stat from "never attempted".
+// the opponent's) tell a real 0% takedown stat from "never attempted";
+// significant strikes (theirs and the opponent's) feed the striking chart.
 const fighterSelect = `
   *,
   fight_stats (
-    result, td_attempted,
+    result, td_attempted, sig_str_landed,
     fights (
       fight_id, weight_class, method, method_category, finish_round, finish_time, details,
+      round_lengths_seconds,
       events ( event_id, name, event_date, completed ),
-      fight_stats ( fighter_id, td_attempted, fighters ( first_name, last_name ) )
+      fight_stats ( fighter_id, td_attempted, sig_str_landed, fighters ( first_name, last_name ) )
     )
   )
 `;
@@ -51,6 +53,20 @@ function formatRecord(wins, losses, draws, noContests) {
   return noContests ? `${record} (${noContests} NC)` : record;
 }
 
+// How long a fight lasted: the full rounds before the finishing round, plus
+// the clock in it ("4:58"). Null if the timing is missing.
+function fightSeconds(fight) {
+  const [minutes, seconds] = (fight.finish_time ?? "").split(":").map(Number);
+  const rounds = fight.round_lengths_seconds;
+
+  if (!fight.finish_round || !rounds || Number.isNaN(minutes) || Number.isNaN(seconds)) {
+    return null;
+  }
+
+  const fullRounds = rounds.slice(0, fight.finish_round - 1).reduce((sum, length) => sum + length, 0);
+  return fullRounds + minutes * 60 + seconds;
+}
+
 function toHistoryEntry(fighterId, stat) {
   const fight = stat.fights;
   const opponentStat = fight.fight_stats.find((other) => other.fighter_id !== fighterId);
@@ -68,6 +84,14 @@ function toHistoryEntry(fighterId, stat) {
       : { fighterId: null, name: "TBD" },
     weightClass: fight.weight_class || "",
     resultSummary: resultSummary(fight),
+    methodCategory: fight.method_category ?? null,
+    seconds: fightSeconds(fight),
+    // Significant strikes landed by this fighter and on them; null when
+    // ufcstats has no stats for the fight (older fights).
+    strikes:
+      stat.sig_str_landed != null && opponentStat?.sig_str_landed != null
+        ? { landed: stat.sig_str_landed, absorbed: opponentStat.sig_str_landed }
+        : null,
   };
 }
 
