@@ -79,7 +79,7 @@ function Layout() {
         menuOpen={menuOpen}
         onMenuOpenChange={setMenuOpen}
         activeTab={activeTab}
-        highlightTab={!["/model", "/insights", "/status"].includes(pathname)}
+        highlightTab={!["/model", "/insights", "/status", "/about"].includes(pathname)}
         upcomingEvents={upcomingEvents}
         pastEvents={pastEvents}
         selectedEventId={highlightedEventId}
