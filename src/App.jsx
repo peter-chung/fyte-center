@@ -13,6 +13,7 @@ import NotFound from "./ui/NotFound";
 const ModelPage = lazy(() => import("./ui/ModelPage"));
 const StatusPage = lazy(() => import("./ui/StatusPage"));
 const InsightsPage = lazy(() => import("./ui/InsightsPage"));
+const AboutPage = lazy(() => import("./ui/AboutPage"));
 
 // /                  → next upcoming card
 // /results           → most recent results
@@ -22,6 +23,7 @@ const InsightsPage = lazy(() => import("./ui/InsightsPage"));
 // /model             → the prediction model's track record and how it works
 // /insights          → data stories from every UFC fight since 2001
 // /status            → the nightly data pipeline's health and run history
+// /about             → how the site and its data pipeline are built
 function App() {
   return (
     <DarkModeProvider>
@@ -46,6 +48,14 @@ function App() {
               element={
                 <Suspense fallback={<Loader inline />}>
                   <InsightsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="about"
+              element={
+                <Suspense fallback={<Loader inline />}>
+                  <AboutPage />
                 </Suspense>
               }
             />
