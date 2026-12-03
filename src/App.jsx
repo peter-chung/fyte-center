@@ -12,6 +12,7 @@ import NotFound from "./ui/NotFound";
 // Chart pages load on demand so Recharts stays out of the first download.
 const ModelPage = lazy(() => import("./ui/ModelPage"));
 const StatusPage = lazy(() => import("./ui/StatusPage"));
+const InsightsPage = lazy(() => import("./ui/InsightsPage"));
 
 // /                  → next upcoming card
 // /results           → most recent results
@@ -19,6 +20,7 @@ const StatusPage = lazy(() => import("./ui/StatusPage"));
 // /fighters/:fighterId → fighter profile, career stats and UFC fight history
 // /fights/:fightId   → head-to-head of the two fighters in a bout
 // /model             → the prediction model's track record and how it works
+// /insights          → data stories from every UFC fight since 2001
 // /status            → the nightly data pipeline's health and run history
 function App() {
   return (
@@ -36,6 +38,14 @@ function App() {
               element={
                 <Suspense fallback={<Loader inline />}>
                   <ModelPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="insights"
+              element={
+                <Suspense fallback={<Loader inline />}>
+                  <InsightsPage />
                 </Suspense>
               }
             />
