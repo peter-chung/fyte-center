@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Activity, CalendarDays, ChevronDown, LoaderCircle, Target, Trophy } from "lucide-react";
+import { Activity, CalendarDays, ChartLine, ChevronDown, LoaderCircle, Target, Trophy } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { formatEventDate } from "../utils/formatDate";
@@ -22,6 +22,7 @@ function getEventTitleParts(title) {
 
 // Pages outside the event tabs, pinned to the bottom of the sidebar.
 const footerLinks = [
+  { to: "/insights", label: "Insights", Icon: ChartLine },
   { to: "/model", label: "Model record", Icon: Target },
   { to: "/status", label: "Pipeline status", Icon: Activity },
 ];
