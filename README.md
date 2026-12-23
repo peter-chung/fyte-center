@@ -4,7 +4,7 @@
 
 **[fyte-center.vercel.app](https://fyte-center.vercel.app)** · UFC event cards, fight and fighter stats, and win predictions from a model trained on every UFC fight since 2001 (the data goes back to 1994; earlier fights had different rules and few stats). All of it is refreshed nightly by a data pipeline built for it.
 
-FyteCenter is a portfolio project covering the whole path from raw data to a product: scraping, a cloud data warehouse with tested models, a machine learning model, a sync service and this React site. The site's [How it's built](https://fyte-center.vercel.app/about) page walks through it, and its [Pipeline status](https://fyte-center.vercel.app/status) page shows last night's run.
+FyteCenter is a portfolio project covering the whole path from raw data to a product: scraping, a cloud data warehouse with tested models, a machine learning model, a sync service and this React site. The site's [How it's built](https://fyte-center.vercel.app/about) page walks through it, and its [Pipeline status](https://fyte-center.vercel.app/status) page shows last night's run. The same data also feeds an interactive [Tableau dashboard](https://public.tableau.com/app/profile/peter.chung3936/viz/UFCExplorer/UFCExplorer) for exploring it by year, city and weight class.
 
 | Upcoming card | Fight page |
 |---|---|
