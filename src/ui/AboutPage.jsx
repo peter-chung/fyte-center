@@ -7,6 +7,7 @@ import { getPipelineStatus } from "../data/pipelineStatus";
 import { latestPipelineRun } from "../utils/pipelineHealth";
 
 const GITHUB = "https://github.com/peter-chung";
+const TABLEAU = "https://public.tableau.com/app/profile/peter.chung3936/viz/UFCExplorer/UFCExplorer";
 
 const repos = {
   pipeline: {
@@ -243,7 +244,17 @@ function AboutPage() {
             <Link className="font-semibold underline hover:text-red-600 dark:hover:text-red-400" to="/status">
               Pipeline status
             </Link>{" "}
-            shows last night&apos;s run. The code and write-ups are on GitHub:{" "}
+            shows last night&apos;s run. To explore the data yourself, the same warehouse feeds an interactive{" "}
+            <a
+              className="inline-flex items-center gap-1 font-semibold underline hover:text-red-600 dark:hover:text-red-400"
+              href={TABLEAU}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Tableau dashboard
+              <ExternalLink aria-hidden="true" className="h-3 w-3" />
+            </a>
+            , refreshed daily. The code and write-ups are on GitHub:{" "}
             {Object.keys(repos).map((repo, index) => (
               <span key={repo}>
                 {index ? ", " : ""}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Code } from "lucide-react";
+import { Code, ExternalLink } from "lucide-react";
 
 import FinishTrendChart from "./FinishTrendChart";
 import Loader from "./Loader";
@@ -14,6 +14,7 @@ import {
   volumeRows,
 } from "../utils/insightSummaries";
 
+const TABLEAU = "https://public.tableau.com/app/profile/peter.chung3936/viz/UFCExplorer/UFCExplorer";
 const SQL_BASE = "https://github.com/peter-chung/ufc-data-pipeline/blob/master/dbt/models/marts/insights";
 
 const pct = (value) => `${Math.round(value)}%`;
@@ -309,6 +310,18 @@ function InsightsPage() {
           <p className="pt-3 text-neutral-600 dark:text-neutral-300">
             Three questions answered with every UFC fight since 2001, recomputed each night by the same pipeline that
             feeds this site.
+          </p>
+          <p className="pt-2 text-sm text-neutral-500 dark:text-neutral-400">
+            Want to filter by year, city or weight class?{" "}
+            <a
+              className="inline-flex items-center gap-1 font-semibold underline hover:text-red-600 dark:hover:text-red-400"
+              href={TABLEAU}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Open the Tableau dashboard
+              <ExternalLink aria-hidden="true" className="h-3 w-3" />
+            </a>
           </p>
         </div>
 
