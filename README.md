@@ -40,7 +40,7 @@ flowchart LR
     subgraph gha["ufc-data-pipeline · GitHub Actions"]
         direction TB
         scrape["Playwright scraper<br/>ufcstats.com"] --> raw[("BigQuery<br/>raw")]
-        raw --> dbt["dbt build<br/>staging → marts<br/>49 tests + freshness"]
+        raw --> dbt["dbt build<br/>staging → marts<br/>63 tests + freshness"]
         dbt --> marts[("BigQuery<br/>analytics")]
         marts --> ml["ML: retrain + score<br/>upcoming fights"]
         ml --> marts
